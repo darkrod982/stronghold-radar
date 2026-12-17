@@ -1,0 +1,39 @@
+
+name: Build Stronghold Radar
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract mod source
+        run: unzip -q stronghold-radar-fabric-1.21.11-source.zip
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.1
+
+      - name: Build JAR
+        run: |
+          cd stronghold-radar-1.21.11
+          gradle build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: stronghold-radar-jar
+          path: stronghold-radar-1.21.11/build/libs/*.jar
